@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartMark{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slatebrand: {
+                            50: "#f8fafc",
+                            100: "#f1f5f9",
+                            600: "#475569",
+                            700: "#334155",
+                            900: "#0f172a"
+                        },
+                        primary: {
+                            50: "#eef4ff",
+                            100: "#dce8ff",
+                            500: "#2f67f6",
+                            600: "#2358d8",
+                            700: "#1f47b3"
+                        }
+                    },
+                    boxShadow: {
+                        soft: "0 18px 45px rgba(15, 23, 42, 0.08)",
+                        xl: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+                    },
+                    fontFamily: {
+                        display: ["Georgia", "Times New Roman", "serif"],
+                        sans: ["Inter", "system-ui", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [data-reveal].visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .sidebar-active {
+            background: white !important;
+            border-color: #2f67f6 !important;
+            color: #2f67f6 !important;
+            box-shadow: 0 10px 15px -3px rgba(47, 103, 246, 0.1);
+        }
+
+        /* Form widget resets */
+        input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+            outline: none !important;
+        }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="min-h-screen bg-[#f8fbff] text-slate-900 antialiased font-sans {% block body_class %}{% endblock %}">
+    
+    <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(47,103,246,0.08),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(47,103,246,0.05),transparent_25%)]"></div>
+
+    <div class="min-h-screen lg:grid lg:grid-cols-[296px_1fr]">
+        
+        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[296px] -translate-x-full border-r border-slate-200/60 bg-white/70 p-6 shadow-2xl backdrop-blur-xl transition-transform duration-300 lg:static lg:translate-x-0">
+            <a href="{% url 'core:home' %}" class="flex items-center gap-4 group">
+                <div class="relative">
+                    <img src="{% static 'images/smartmark-logo.png' %}" alt="Logo" class="h-14 w-14 rounded-2xl shadow-lg transition-transform group-hover:scale-105">
+                    <div class="absolute inset-0 rounded-2xl bg-primary-500/10 blur-sm"></div>
+                </div>
+                <div>
+                    <p class="text-[9px] font-bold uppercase tracking-[0.3em] text-primary-600">SmartMark</p>
+                    <h1 class="font-display text-2xl text-slate-900">Guardian</h1>
+                </div>
+            </a>
+
+            <div class="mt-8 rounded-3xl bg-slate-900/5 p-5 border border-slate-200/50">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-primary-600">System Context</p>
+                <p class="mt-2 text-[13px] leading-relaxed text-slate-500">
+                    Academic identity verified via <span class="font-bold text-slate-700">Blockchain Audit Layer</span>.
+                </p>
+            </div>
+
+            <nav class="mt-8 space-y-2">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_teacher %}
+                        <a href="{% url 'core:teacher_dashboard' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Dashboard
+                        </a>
+                        <a href="{% url 'sessions_app:create' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Create Session
+                        </a>
+                        <a href="{% url 'sessions_app:list' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            History
+                        </a>
+                        <a href="{% url 'leave_management:teacher_list' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Leave Approvals
+                        </a>
+                    {% else %}
+                        <a href="{% url 'core:student_dashboard' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Dashboard
+                        </a>
+                        <a href="{% url 'attendance:scan' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Mark Presence
+                        </a>
+                        <a href="{% url 'attendance:history' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Attendance Records
+                        </a>
+                        <a href="{% url 'leave_management:apply' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                            Leave Requests
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-slate-500 transition-all hover:bg-white hover:border-slate-100 hover:text-primary-600">
+                        Profile
+                    </a>
+                    <hr class="mx-4 border-slate-200">
+                    <a href="{% url 'accounts:logout' %}" class="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-rose-500 transition-all hover:bg-rose-50">
+                        Sign Out
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="flex items-center gap-3 rounded-2xl border border-primary-100 bg-primary-50 px-4 py-3 text-sm font-bold text-primary-600">
+                        Sign In
+                    </a>
+                    <a href="{% url 'accounts:signup' %}" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600">
+                        Create Account
+                    </a>
+                {% endif %}
+            </nav>
+
+            <div class="mt-auto pt-10">
+                <div class="rounded-3xl bg-slate-900 p-6 text-white shadow-2xl">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-primary-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <p class="mt-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">Ledger Status</p>
+                    <p class="mt-2 text-sm font-semibold">Immutable Auditing</p>
+                    <p class="mt-2 text-[11px] leading-relaxed text-slate-400 italic">Every session and record is cryptographically anchored for transparency.</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="relative z-10 px-4 py-4 lg:px-8 lg:py-6">
+            <div class="mx-auto max-w-7xl">
+                
+                <header class="glass-panel sticky top-4 z-30 mb-8 rounded-[2rem] px-6 py-4 shadow-soft">
+                    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                        <div class="flex items-center gap-4">
+                            <button type="button" id="menu-toggle" class="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-900 lg:hidden">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                            </button>
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-primary-600">{% block topbar_eyebrow %}Portal Access{% endblock %}</p>
+                                <h2 class="font-display text-3xl font-medium tracking-tight text-slate-900">{% block topbar_title %}Control Center{% endblock %}</h2>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 rounded-2xl border border-white/40 bg-white/40 p-1.5 pr-5 shadow-sm">
+                            {% if request.user.is_authenticated %}
+                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 font-bold text-white shadow-lg shadow-primary-600/20">
+                                    {{ request.user.full_name|default:request.user.username|first|upper }}
+                                </div>
+                                <div class="hidden sm:block">
+                                    <p class="text-[11px] font-bold text-slate-900 leading-none mb-1">{{ request.user.full_name|default:request.user.username }}</p>
+                                    <p class="text-[9px] font-bold uppercase tracking-widest text-slate-400 leading-none">{{ request.user.portal_role_label }}</p>
+                                </div>
+                            {% else %}
+                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-200 text-slate-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Guest User</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </header>
+
+                {% if messages %}
+                    <div id="django-messages" class="hidden">
+                        {% for message in messages %}
+                            <div class="message-data" data-text="{{ message }}" data-tags="{{ message.tags }}"></div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="min-h-[70vh]">
+                    {% block content %}{% endblock %}
+                </div>
+
+                <footer class="mt-20 py-10 border-t border-slate-200/50">
+                    <p class="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-slate-300">
+                        SmartMark &copy; 2026 • Powered by Decentralized Verification
+                    </p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 1. Reveal Animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+        // 2. Sidebar Management
+        const sidebar = document.getElementById('app-sidebar');
+        const menuBtn = document.getElementById('menu-toggle');
+        
+        menuBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('-translate-x-full');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+                sidebar.classList.add('-translate-x-full');
+            }
+        });
+
+        // 3. Notification System (Integrates with Django Messages)
+        window.smartMarkNotify = (text, tone = 'info') => {
+            const container = document.createElement('div');
+            container.className = `fixed bottom-8 right-8 z-[100] animate-in slide-in-from-right-10 fade-in duration-500`;
+            
+            const tones = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+
+            container.innerHTML = `
+                <div class="flex items-center gap-3 rounded-2xl ${tones[tone] || tones.info} px-6 py-4 shadow-2xl">
+                    <div class="h-2 w-2 rounded-full bg-white animate-pulse"></div>
+                    <p class="text-sm font-bold">${text}</p>
+                </div>
+            `;
+            document.body.appendChild(container);
+            setTimeout(() => {
+                container.classList.add('animate-out', 'fade-out', 'slide-out-to-right-10');
+                setTimeout(() => container.remove(), 500);
+            }, 4000);
+        };
+
+        // Initialize Django Messages
+        document.querySelectorAll('.message-data').forEach(msg => {
+            const tone = msg.dataset.tags.includes('success') ? 'success' : 
+                         msg.dataset.tags.includes('error') ? 'error' : 'info';
+            window.smartMarkNotify(msg.dataset.text, tone);
+        });
+
+        // 4. Counter Animation for Dashboard Metrics
+        document.querySelectorAll('[data-count]').forEach(el => {
+            const target = parseFloat(el.dataset.count);
+            const suffix = el.dataset.suffix || '';
+            let current = 0;
+            const step = target / 50;
+            const interval = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    el.textContent = target + suffix;
+                    clearInterval(interval);
+                } else {
+                    el.textContent = Math.floor(current) + suffix;
+                }
+            }, 20);
+        });
+    </script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

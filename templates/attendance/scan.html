@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mark Attendance | SmartMark{% endblock %}
+{% block topbar_eyebrow %}Student Workspace{% endblock %}
+{% block topbar_title %}Attendance Hub{% endblock %}
+
+{% block content %}
+<section class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+    <section data-reveal class="rounded-[2.5rem] border border-white/40 bg-white/70 p-8 shadow-2xl backdrop-blur-xl">
+        <div class="mb-8">
+            <span class="inline-block rounded-full bg-primary-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-600">Attendance Verification</span>
+            <h3 class="mt-4 font-display text-4xl font-semibold tracking-tight text-slate-900">Secure Presence Check.</h3>
+            <p class="mt-4 text-sm leading-relaxed text-slate-500">
+                Network IP: <span class="font-mono font-bold text-slate-700">{{ request_ip|default:"Scanning..." }}</span>.
+                SmartMark cross-references your current network, the signed QR payload, and blockchain timestamps to verify your session entry.
+            </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 transition-all hover:border-primary-300">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-display text-xl font-bold text-slate-900">Live Scanner</h4>
+                    <div id="camera-pulse" class="h-2 w-2 rounded-full bg-slate-300"></div>
+                </div>
+                <div class="relative mt-4 aspect-video overflow-hidden rounded-2xl bg-slate-900 shadow-inner">
+                    <video id="scanner-preview" autoplay muted playsinline class="h-full w-full object-cover"></video>
+                    <canvas id="scanner-canvas" class="hidden"></canvas>
+                    <div class="pointer-events-none absolute inset-0 m-6 flex items-center justify-center rounded-xl border-[2px] border-dashed border-white/20"></div>
+                </div>
+                <p id="camera-status" class="mt-4 text-[11px] leading-relaxed font-medium text-slate-400">Camera permission is required to begin real-time decoding.</p>
+                <button type="button" id="start-scan" class="mt-4 w-full rounded-xl bg-slate-900 py-3 text-xs font-bold text-white transition hover:bg-primary-600">Initialize Camera</button>
+            </div>
+
+            <div class="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 transition-all hover:border-primary-300">
+                <h4 class="font-display text-xl font-bold text-slate-900">Upload Ticket</h4>
+                <div class="mt-4 flex-1">
+                    <label class="flex h-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-100 bg-slate-50/50 p-4 transition hover:bg-slate-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-300"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span class="mt-2 text-[11px] font-bold uppercase tracking-tighter text-slate-500">Choose Image</span>
+                        <input type="file" id="qr-image-input" accept="image/*" capture="environment" class="hidden">
+                    </label>
+                </div>
+                <p id="upload-status" class="mt-4 text-[11px] leading-relaxed font-medium italic text-slate-400">Supports JPG, PNG, or a live capture from your device.</p>
+            </div>
+        </div>
+
+        <div class="mt-8 rounded-2xl border border-primary-100 bg-primary-50/30 p-5">
+            <h5 class="text-[10px] font-bold uppercase tracking-widest text-primary-600">Validation Protocols</h5>
+            <ul class="mt-4 grid gap-3 text-[11px] font-semibold text-primary-900/70 sm:grid-cols-2">
+                <li class="flex items-center gap-2">
+                    <div class="h-1 w-1 rounded-full bg-primary-500"></div> Session Window Expiry
+                </li>
+                <li class="flex items-center gap-2">
+                    <div class="h-1 w-1 rounded-full bg-primary-500"></div> Network IP Matching
+                </li>
+                <li class="flex items-center gap-2">
+                    <div class="h-1 w-1 rounded-full bg-primary-500"></div> Payload Signature Match
+                </li>
+                <li class="flex items-center gap-2">
+                    <div class="h-1 w-1 rounded-full bg-primary-500"></div> Duplicate Entry Check
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section data-reveal class="rounded-[2.5rem] border border-white/40 bg-slate-900 p-8 shadow-2xl">
+        <span class="inline-block rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-400">Submit</span>
+        <h3 class="mt-4 font-display text-4xl font-semibold tracking-tight text-white">Record Entry.</h3>
+
+        <form method="post" enctype="multipart/form-data" class="mt-10 space-y-6">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="{% if field.name == 'qr_image' %}hidden{% else %}group relative flex flex-col rounded-2xl border border-white/10 bg-white/5 p-4 transition-all focus-within:border-primary-500{% endif %}">
+                    {% if field.name != 'qr_image' %}
+                        <label for="{{ field.id_for_label }}" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-focus-within:text-primary-400">QR Metadata Payload</label>
+                    {% endif %}
+                    <div class="mt-1 text-white">
+                        {{ field }}
+                    </div>
+                    {% if field.errors %}
+                        <div class="mt-2 text-xs font-bold text-rose-400 animate-pulse">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="rounded-xl border border-white/5 bg-slate-800/50 p-4">
+                <p id="payload-status" class="text-xs font-medium italic leading-relaxed text-slate-400">The payload metadata will populate automatically after a successful live scan or image upload.</p>
+            </div>
+
+            <button type="submit" class="group relative flex w-full items-center justify-center overflow-hidden rounded-2xl bg-primary-600 py-4 text-sm font-bold text-white shadow-lg shadow-primary-600/20 transition-all hover:bg-primary-700 active:scale-[0.98]">
+                <span class="relative z-10 flex items-center gap-2">
+                    Mark Attendance
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-hover:translate-x-1"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </span>
+            </button>
+        </form>
+    </section>
+</section>
+
+<style>
+    input[type="text"], textarea {
+        width: 100%;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin-top: 4px;
+        font-size: 0.9rem;
+        color: #fff !important;
+        font-family: monospace;
+    }
+    input:focus, textarea:focus {
+        outline: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const payloadField = document.getElementById("id_qr_payload");
+const video = document.getElementById("scanner-preview");
+const canvas = document.getElementById("scanner-canvas");
+const startButton = document.getElementById("start-scan");
+const imageInput = document.getElementById("qr-image-input");
+const formImageInput = document.getElementById("id_qr_image");
+const cameraStatus = document.getElementById("camera-status");
+const uploadStatus = document.getElementById("upload-status");
+const payloadStatus = document.getElementById("payload-status");
+const cameraPulse = document.getElementById("camera-pulse");
+const csrfToken = document.querySelector("input[name='csrfmiddlewaretoken']")?.value;
+
+let activeStream = null;
+let scanIntervalId = null;
+let decodeInFlight = false;
+let lastServerAttemptAt = 0;
+
+const nativeDetector = "BarcodeDetector" in window
+    ? new BarcodeDetector({ formats: ["qr_code"] })
+    : null;
+
+async function detectFromSource(source) {
+    if (!nativeDetector) return "";
+    const codes = await nativeDetector.detect(source);
+    return codes.length > 0 ? codes[0].rawValue : "";
+}
+
+async function decodeBlob(blob) {
+    const formData = new FormData();
+    formData.append("qr_image", blob, "frame.jpg");
+
+    const response = await fetch("{% url 'attendance:decode_upload' %}", {
+        method: "POST",
+        headers: csrfToken ? { "X-CSRFToken": csrfToken } : {},
+        body: formData,
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "QR decode failed.");
+    }
+    return data.qr_payload || "";
+}
+
+function captureFrameBlob() {
+    if (!canvas || !video.videoWidth || !video.videoHeight) {
+        return Promise.resolve(null);
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    return new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/jpeg", 0.85);
+    });
+}
+
+function applyPayload(payload, sourceLabel) {
+    if (!payloadField || !payload) return;
+    payloadField.value = payload;
+    payloadStatus.textContent = `Payload captured successfully from ${sourceLabel}.`;
+    payloadStatus.classList.remove("text-slate-400");
+    payloadStatus.classList.add("text-primary-400");
+}
+
+function stopScanner() {
+    if (scanIntervalId) {
+        clearInterval(scanIntervalId);
+        scanIntervalId = null;
+    }
+    if (!activeStream) return;
+
+    activeStream.getTracks().forEach((track) => track.stop());
+    activeStream = null;
+    cameraPulse.classList.replace("bg-emerald-500", "bg-slate-300");
+    cameraPulse.classList.remove("animate-ping");
+}
+
+async function tryServerDecodeFromVideo() {
+    const now = Date.now();
+    if (decodeInFlight || now - lastServerAttemptAt < 1200) return "";
+
+    const blob = await captureFrameBlob();
+    if (!blob) return "";
+
+    decodeInFlight = true;
+    lastServerAttemptAt = now;
+    try {
+        return await decodeBlob(blob);
+    } catch (error) {
+        return "";
+    } finally {
+        decodeInFlight = false;
+    }
+}
+
+startButton?.addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        cameraStatus.textContent = "This browser does not support camera access.";
+        window.smartMarkNotify?.(cameraStatus.textContent, "error");
+        return;
+    }
+
+    try {
+        cameraStatus.textContent = "Starting camera...";
+        stopScanner();
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: { ideal: "environment" },
+            },
+        });
+        activeStream = stream;
+        video.srcObject = stream;
+        await video.play();
+
+        cameraStatus.textContent = nativeDetector
+            ? "Camera ready. Align the QR code inside the frame."
+            : "Camera ready. Using server-assisted real-time scanning.";
+        cameraPulse.classList.replace("bg-slate-300", "bg-emerald-500");
+        cameraPulse.classList.add("animate-ping");
+        startButton.textContent = "Restart Camera";
+
+        scanIntervalId = setInterval(async () => {
+            if (!activeStream || video.readyState < 2) return;
+
+            try {
+                let payload = await detectFromSource(video);
+                if (!payload) {
+                    payload = await tryServerDecodeFromVideo();
+                }
+
+                if (payload) {
+                    applyPayload(payload, "live camera");
+                    cameraStatus.textContent = "QR code detected. Ready to mark attendance.";
+                    window.smartMarkNotify?.("QR code detected from camera.", "success");
+                    stopScanner();
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }, 900);
+    } catch (error) {
+        cameraStatus.textContent = error?.name === "NotAllowedError"
+            ? "Camera permission was denied. Allow access and try again."
+            : "Unable to start the camera on this device.";
+        window.smartMarkNotify?.(cameraStatus.textContent, "error");
+    }
+});
+
+imageInput?.addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (formImageInput) {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        formImageInput.files = transfer.files;
+    }
+
+    uploadStatus.textContent = "Decoding QR image...";
+
+    try {
+        const payload = await decodeBlob(file);
+        applyPayload(payload, "uploaded image");
+        uploadStatus.textContent = "QR image decoded successfully.";
+        window.smartMarkNotify?.("QR image decoded successfully.", "success");
+    } catch (error) {
+        uploadStatus.textContent = error.message || "Unable to decode the uploaded image.";
+        window.smartMarkNotify?.(uploadStatus.textContent, "error");
+    }
+});
+
+window.addEventListener("beforeunload", stopScanner);
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+/* Sidebar and Body Lock */
+body.sidebar-open {
+    overflow: hidden;
+}
+
+/* Django Form Normalization */
+form p {
+    margin: 0;
+}
+
+form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569; /* slate-600 */
+}
+
+form input,
+form select,
+form textarea {
+    width: 100%;
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.85rem 1rem;
+    color: #0f172a;
+    transition: all 0.2s ease;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+    outline: none;
+    border-color: #2f67f6; /* primary-500 */
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(47, 103, 246, 0.1);
+}
+
+form .helptext,
+form .helptext ul,
+form .errorlist {
+    margin: 0.5rem 0 0;
+    padding-left: 1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+form .helptext,
+form .helptext ul {
+    color: #64748b;
+    list-style-type: disc;
+}
+
+form .errorlist {
+    color: #e11d48; /* rose-600 */
+    list-style-type: none;
+    padding-left: 0;
+}
+
+/* Scroll Animations */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), 
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Toast Notification Stack */
+.toast-stack {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 100;
+    display: grid;
+    gap: 0.75rem;
+    width: min(24rem, calc(100vw - 3rem));
+}
+
+.smartmark-toast {
+    border-radius: 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    color: #1e293b;
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transform: translateX(100%);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.smartmark-toast.is-visible {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.smartmark-toast-success {
+    border-left: 4px solid #10b981;
+}
+
+.smartmark-toast-error {
+    border-left: 4px solid #f43f5e;
+}
+
+.smartmark-toast-warning {
+    border-left: 4px solid #f59e0b;
+}
+
+@media (min-width: 1024px) {
+    body.sidebar-open {
+        overflow: auto;
+    }
+}

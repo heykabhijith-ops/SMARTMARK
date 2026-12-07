@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Attendance Records | SmartMark{% endblock %}
+{% block topbar_eyebrow %}Student Workspace{% endblock %}
+{% block topbar_title %}Attendance History{% endblock %}
+
+{% block content %}
+<section data-reveal class="rounded-[2.5rem] border border-white/40 bg-white/70 p-8 shadow-2xl backdrop-blur-xl">
+    <header class="mb-8">
+        <span class="inline-block rounded-full bg-primary-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-600">Verified History</span>
+        <h3 class="mt-4 font-display text-4xl font-semibold tracking-tight text-slate-900">Your attendance ledger.</h3>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
+            Every record below has been cross-referenced with local Wi-Fi validation and permanently anchored to the blockchain for immutable proof of presence.
+        </p>
+    </header>
+
+    <div class="space-y-6">
+        {% for record in records %}
+            <article class="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white transition-all hover:border-primary-200 hover:shadow-xl hover:shadow-primary-500/5">
+                <div class="border-b border-slate-50 bg-slate-50/30 p-6 lg:flex lg:items-center lg:justify-between">
+                    <div>
+                        <h4 class="font-display text-2xl font-semibold text-slate-900">{{ record.session.name }}</h4>
+                        <div class="mt-1 flex items-center gap-2 text-xs font-medium text-slate-400">
+                            <span class="rounded bg-slate-200 px-1.5 py-0.5 text-slate-600">{{ record.session.session_code }}</span>
+                            <span>•</span>
+                            <span>Recorded on {{ record.scan_timestamp }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex flex-wrap gap-2 lg:mt-0">
+                        <span class="inline-flex items-center rounded-full bg-slate-900 px-4 py-1.5 text-xs font-bold text-white shadow-lg shadow-slate-900/10">
+                            {{ record.get_status_display }}
+                        </span>
+                        <span class="inline-flex items-center rounded-full px-4 py-1.5 text-xs font-bold shadow-lg 
+                            {% if record.blockchain_status == 'recorded' %} bg-emerald-50 text-emerald-600 shadow-emerald-500/10
+                            {% elif record.blockchain_status == 'failed' %} bg-rose-50 text-rose-600 shadow-rose-500/10
+                            {% else %} bg-amber-50 text-amber-600 shadow-amber-500/10 {% endif %}">
+                            <span class="mr-1.5 h-1.5 w-1.5 rounded-full current-color animate-pulse"></span>
+                            Blockchain {{ record.blockchain_status|title }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid gap-px bg-slate-100 md:grid-cols-2 lg:grid-cols-4">
+                    <div class="bg-white p-5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Validated Wi-Fi</p>
+                        <p class="mt-2 text-sm font-semibold text-slate-700 font-mono">{{ record.scanned_wifi_ip }}</p>
+                    </div>
+                    <div class="bg-white p-5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Session Start</p>
+                        <p class="mt-2 text-sm font-semibold text-slate-700">{{ record.session.session_date }} at {{ record.session.start_time }}</p>
+                    </div>
+                    <div class="bg-white p-5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Transaction Hash</p>
+                        <p class="mt-2 truncate text-sm font-semibold text-primary-600 font-mono" title="{{ record.blockchain_tx_hash }}">
+                            {{ record.blockchain_tx_hash|default:"N/A" }}
+                        </p>
+                    </div>
+                    <div class="bg-white p-5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Audit Reference</p>
+                        <p class="mt-2 text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                            {% if record.latest_blockchain_log %}{{ record.latest_blockchain_log.reference_code|default:record.session.session_code }}{% else %}{{ record.session.session_code }}{% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <details class="group/details border-t border-slate-100">
+                    <summary class="flex cursor-pointer items-center justify-between bg-white px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-400 transition hover:text-primary-600">
+                        <span>Advanced Verification Data</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-open/details:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="bg-slate-50/50 p-6">
+                        <div class="grid gap-6 xl:grid-cols-2">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Validation Notes</p>
+                                <div class="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-600 shadow-sm">
+                                    {{ record.validation_notes|default:"No manual validation notes recorded for this entry." }}
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Payload Digest (SHA-256)</p>
+                                <div class="rounded-xl border border-slate-200 bg-white p-4 text-sm font-mono break-all text-slate-500 shadow-sm">
+                                    {% if record.latest_blockchain_log %}{{ record.latest_blockchain_log.payload_hash|default:"N/A" }}{% else %}N/A{% endif %}
+                                </div>
+                            </div>
+                            <div class="xl:col-span-2">
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Raw Ledger Snapshot</p>
+                                <pre class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-900 p-5 text-[11px] leading-relaxed text-emerald-400 shadow-inner">{% if record.latest_blockchain_log %}{{ record.latest_blockchain_log.payload_snapshot|default:"// No data found" }}{% else %}// Waiting for next synchronization event{% endif %}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </article>
+        {% empty %}
+            <div class="flex flex-col items-center justify-center rounded-[2rem] border-2 border-dashed border-slate-200 py-20 text-center">
+                <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-50 text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <h4 class="text-lg font-bold text-slate-900">No records found</h4>
+                <p class="text-sm text-slate-500">You haven't scanned into any sessions yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

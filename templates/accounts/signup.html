@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account | SmartMark{% endblock %}
+{% block topbar_eyebrow %}Authentication{% endblock %}
+{% block topbar_title %}Create Account{% endblock %}
+
+{% block content %}
+<section class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+    <section data-reveal class="relative overflow-hidden rounded-[2rem] border border-white/40 bg-white/70 p-8 shadow-2xl backdrop-blur-xl">
+        <div class="relative z-10">
+            <span class="inline-block rounded-full bg-primary-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-600">Step 1: Identity</span>
+            <h3 class="mt-4 font-display text-4xl font-semibold tracking-tight text-slate-900">Join SmartMark.</h3>
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-500">
+                To provide the correct dashboard tools, please select your primary role. SmartMark will then customize your registration fields.
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="mt-6 flex items-center gap-3 rounded-2xl border border-rose-100 bg-rose-50/50 p-4 text-sm font-medium text-rose-600 animate-in fade-in slide-in-from-top-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="mt-8 grid gap-4 md:grid-cols-2">
+                <button type="button" data-role-option="teacher" class="role-picker group relative rounded-2xl border-2 border-slate-100 bg-white p-5 text-left transition-all hover:border-primary-200 hover:shadow-xl hover:shadow-primary-500/5">
+                    <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400 group-[.bg-primary-50]:bg-primary-600 group-[.bg-primary-50]:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <span class="block text-base font-bold text-slate-900">Academic Faculty</span>
+                    <span class="mt-1 block text-xs leading-relaxed text-slate-500">Create sessions, share secure QR codes, and review analytics.</span>
+                </button>
+
+                <button type="button" data-role-option="student" class="role-picker group relative rounded-2xl border-2 border-slate-100 bg-white p-5 text-left transition-all hover:border-primary-200 hover:shadow-xl hover:shadow-primary-500/5">
+                    <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400 group-[.bg-primary-50]:bg-primary-600 group-[.bg-primary-50]:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <span class="block text-base font-bold text-slate-900">Student Body</span>
+                    <span class="mt-1 block text-xs leading-relaxed text-slate-500">Scan codes to mark presence and track attendance history.</span>
+                </button>
+            </div>
+
+            <form method="post" class="mt-10 space-y-6" id="signup-form">
+                {% csrf_token %}
+
+                <div class="hidden" id="role-field-wrapper">
+                    {{ form.role }}
+                </div>
+
+                <div id="signup-fields" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="mb-8 rounded-2xl border border-primary-100 bg-primary-50/50 px-5 py-4 text-sm font-medium text-primary-700" id="role-summary"></div>
+
+                    <div class="grid gap-5 md:grid-cols-2">
+                        {% for field in form %}
+                            {% if field.name != 'role' %}
+                                <div
+                                    id="div_{{ field.id_for_label }}"
+                                    {% if field.name == 'teacher_id' %}data-role-field="teacher"{% elif field.name == 'student_id' %}data-role-field="student"{% elif field.name == 'full_name' %}data-role-name{% endif %}
+                                    class="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-4 transition-all focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/10 {% if field.name == 'password2' %}md:col-span-2{% endif %}"
+                                >
+                                    <label for="{{ field.id_for_label }}" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-focus-within:text-primary-600">
+                                        {{ field.label }}
+                                    </label>
+
+                                    <div class="mt-1">{{ field }}</div>
+
+                                    <p class="mt-2 min-h-[1.25rem] text-[11px] font-medium transition-all" data-feedback-for="{{ field.id_for_label }}"></p>
+
+                                    {% if field.help_text %}
+                                        <div class="mt-1 text-[10px] leading-relaxed text-slate-400 italic">{{ field.help_text|safe }}</div>
+                                    {% endif %}
+
+                                    {% if field.errors %}
+                                        <div class="mt-2 text-xs text-rose-500">{{ field.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5">
+                        <div class="flex flex-col gap-4 md:flex-row md:items-end">
+                            <div class="flex-1">
+                                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Step 2: OTP Verification</span>
+                                <p class="mt-2 text-sm font-medium text-amber-900">Verify the teacher or student email in real time before the account is created.</p>
+                                <p id="signup-otp-status" class="mt-2 text-xs font-semibold text-amber-700">Request an OTP after filling the active role fields.</p>
+                            </div>
+                            <button type="button" id="signup-send-otp" class="inline-flex min-h-12 items-center justify-center rounded-2xl border border-amber-300 bg-white px-5 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-100">
+                                Send OTP
+                            </button>
+                        </div>
+
+                        <div class="mt-4 grid gap-3 md:grid-cols-[1fr_auto]">
+                            <div class="rounded-2xl border border-white/70 bg-white px-4 py-3">
+                                <label for="signup-otp-code" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Email OTP</label>
+                                <input
+                                    type="text"
+                                    id="signup-otp-code"
+                                    inputmode="numeric"
+                                    maxlength="6"
+                                    placeholder="Enter 6-digit OTP"
+                                    class="mt-1 w-full bg-transparent text-sm font-semibold tracking-[0.35em] text-slate-900"
+                                >
+                            </div>
+                            <button type="button" id="signup-verify-otp" class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60" disabled>
+                                Verify OTP
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="signup-submit" class="mt-8 group relative flex w-full items-center justify-center overflow-hidden rounded-2xl bg-primary-600 py-4 text-sm font-bold text-white shadow-lg shadow-primary-600/20 transition-all hover:bg-primary-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60" disabled>
+                        <span class="relative z-10">Complete Registration</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8 border-t border-slate-100 pt-6 text-center text-sm font-medium text-slate-500">
+                Already have an account? <a href="{% url 'accounts:login' %}" class="text-primary-600 hover:underline">Sign in here</a>
+            </div>
+        </div>
+    </section>
+
+    <aside data-reveal class="flex flex-col rounded-[2.5rem] border border-white/40 bg-slate-900 p-8 shadow-2xl">
+        <div class="relative overflow-hidden rounded-2xl border border-white/10">
+            <img src="{% static 'images/qr-badge.png' %}" alt="Security illustration" class="h-64 w-full object-cover opacity-80">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent"></div>
+        </div>
+
+        <div class="mt-8 space-y-6">
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-400">Security Protocols</span>
+                <h3 class="mt-2 font-display text-2xl font-medium text-white">Unified Onboarding.</h3>
+                <p class="mt-3 text-sm leading-relaxed text-slate-400">
+                    SmartMark uses a role-specific validation engine. By separating teacher and student flows at the point of entry, we ensure data integrity and immediate access to your specific toolset.
+                </p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-slate-200">
+                    <div class="h-1.5 w-1.5 rounded-full bg-primary-500"></div>
+                    Automated ID Validation
+                </div>
+                <div class="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-slate-200">
+                    <div class="h-1.5 w-1.5 rounded-full bg-primary-500"></div>
+                    Encrypted Credential Storage
+                </div>
+                <div class="flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-slate-200">
+                    <div class="h-1.5 w-1.5 rounded-full bg-primary-500"></div>
+                    Real-time Profile Synchronization
+                </div>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<style>
+    #signup-fields input,
+    #signup-fields select {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin-top: 4px;
+        font-size: 0.95rem;
+        color: #0f172a;
+        font-weight: 500;
+    }
+
+    #signup-fields input:focus,
+    #signup-fields select:focus {
+        outline: none;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const signupForm = document.getElementById("signup-form");
+const signupFields = document.getElementById("signup-fields");
+const roleSummary = document.getElementById("role-summary");
+const roleSelect = document.getElementById("id_role");
+const roleButtons = document.querySelectorAll("[data-role-option]");
+const password1 = document.getElementById("id_password1");
+const password2 = document.getElementById("id_password2");
+const signupSendOtpButton = document.getElementById("signup-send-otp");
+const signupVerifyOtpButton = document.getElementById("signup-verify-otp");
+const signupOtpCodeInput = document.getElementById("signup-otp-code");
+const signupOtpStatus = document.getElementById("signup-otp-status");
+const signupSubmitButton = document.getElementById("signup-submit");
+const csrfToken = document.querySelector("input[name='csrfmiddlewaretoken']")?.value;
+const otpFieldIds = ["id_role", "id_full_name", "id_email", "id_phone", "id_teacher_id", "id_student_id"];
+const otpState = {
+    signature: "",
+    sent: false,
+    verified: false,
+};
+
+function setRole(role) {
+    if (!roleSelect) return;
+
+    roleSelect.value = role;
+    signupFields?.classList.remove("hidden");
+
+    roleSummary.innerHTML = role === "teacher"
+        ? `<span class="block font-bold">Teacher Account Selected</span> Please provide your official faculty credentials to continue.`
+        : `<span class="block font-bold">Student Account Selected</span> Please provide your enrollment details to synchronize your records.`;
+
+    roleButtons.forEach((button) => {
+        const active = button.dataset.roleOption === role;
+        button.classList.toggle("border-primary-500", active);
+        button.classList.toggle("bg-primary-50", active);
+        button.classList.toggle("ring-4", active);
+        button.classList.toggle("ring-primary-500/10", active);
+    });
+
+    document.querySelectorAll("[data-role-field]").forEach((element) => {
+        const isMatch = element.getAttribute("data-role-field") === role;
+        element.classList.toggle("hidden", !isMatch);
+    });
+
+    roleSelect.dispatchEvent(new Event("change"));
+    resetOtpState("Role updated. Request a fresh OTP for this account.");
+}
+
+function feedbackFor(field) {
+    return document.querySelector(`[data-feedback-for="${field.id}"]`);
+}
+
+function updateFieldState(field) {
+    const feedback = feedbackFor(field);
+    if (!feedback || field.closest(".hidden")) return;
+
+    if (field.id === "id_password2" && password1 && password2) {
+        field.setCustomValidity(password2.value && password1.value !== password2.value ? "Passwords do not match." : "");
+    }
+
+    if (!field.value) {
+        feedback.textContent = "";
+        return;
+    }
+
+    if (field.checkValidity()) {
+        feedback.textContent = "Looks good.";
+        feedback.className = "mt-2 text-[11px] font-bold text-emerald-500";
+    } else {
+        feedback.textContent = field.validationMessage;
+        feedback.className = "mt-2 text-[11px] font-bold text-rose-500";
+    }
+}
+
+function currentOtpSignature() {
+    return otpFieldIds
+        .map((fieldId) => document.getElementById(fieldId)?.value?.trim() || "")
+        .join("|");
+}
+
+function currentRoleSpecificField() {
+    if (roleSelect?.value === "teacher") {
+        return document.getElementById("id_teacher_id");
+    }
+    if (roleSelect?.value === "student") {
+        return document.getElementById("id_student_id");
+    }
+    return null;
+}
+
+function activeOtpFields() {
+    return [
+        roleSelect,
+        document.getElementById("id_full_name"),
+        document.getElementById("id_email"),
+        document.getElementById("id_phone"),
+        currentRoleSpecificField(),
+        password1,
+        password2,
+    ].filter(Boolean);
+}
+
+function setOtpStatus(message, tone = "neutral") {
+    const toneClasses = {
+        neutral: "mt-2 text-xs font-semibold text-amber-700",
+        success: "mt-2 text-xs font-semibold text-emerald-600",
+        error: "mt-2 text-xs font-semibold text-rose-600",
+    };
+
+    signupOtpStatus.className = toneClasses[tone] || toneClasses.neutral;
+    signupOtpStatus.textContent = message;
+}
+
+function resetOtpState(message = "Request an OTP after filling the active role fields.") {
+    otpState.signature = currentOtpSignature();
+    otpState.sent = false;
+    otpState.verified = false;
+    signupOtpCodeInput.value = "";
+    signupVerifyOtpButton.disabled = true;
+    signupSubmitButton.disabled = true;
+    setOtpStatus(message, "neutral");
+}
+
+function syncOtpStateToCurrentFields() {
+    const nextSignature = currentOtpSignature();
+    if (otpState.signature && otpState.signature !== nextSignature) {
+        resetOtpState("Form details changed. Request a fresh OTP to continue.");
+    }
+}
+
+function validateActiveFields() {
+    for (const field of activeOtpFields()) {
+        if (field.closest(".hidden")) continue;
+        if (!field.reportValidity()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+async function postOtp(url, extraFields = {}) {
+    const formData = new FormData(signupForm);
+    Object.entries(extraFields).forEach(([key, value]) => formData.append(key, value));
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers: csrfToken ? { "X-CSRFToken": csrfToken } : {},
+        body: formData,
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw data;
+    }
+
+    return data;
+}
+
+roleButtons.forEach((button) => {
+    button.addEventListener("click", () => setRole(button.dataset.roleOption));
+});
+
+[...signupForm.querySelectorAll("input, select")].forEach((field) => {
+    field.addEventListener("input", () => updateFieldState(field));
+    field.addEventListener("change", () => updateFieldState(field));
+});
+
+otpFieldIds.forEach((fieldId) => {
+    document.getElementById(fieldId)?.addEventListener("input", syncOtpStateToCurrentFields);
+    document.getElementById(fieldId)?.addEventListener("change", syncOtpStateToCurrentFields);
+});
+
+signupSendOtpButton?.addEventListener("click", async () => {
+    if (!validateActiveFields()) {
+        setOtpStatus("Complete the required teacher or student fields before requesting OTP.", "error");
+        return;
+    }
+
+    signupSendOtpButton.disabled = true;
+    setOtpStatus("Sending OTP...", "neutral");
+
+    try {
+        const data = await postOtp("{% url 'accounts:signup_send_otp' %}");
+        otpState.signature = currentOtpSignature();
+        otpState.sent = true;
+        otpState.verified = false;
+        signupVerifyOtpButton.disabled = false;
+        signupSubmitButton.disabled = true;
+        setOtpStatus(data.message + " Enter it below to verify.", "neutral");
+        window.smartMarkNotify?.(data.message, "success");
+        signupOtpCodeInput.focus();
+    } catch (error) {
+        signupVerifyOtpButton.disabled = true;
+        signupSubmitButton.disabled = true;
+        setOtpStatus(error.message || "Unable to send OTP right now.", "error");
+        window.smartMarkNotify?.(error.message || "Unable to send OTP right now.", "error");
+    } finally {
+        signupSendOtpButton.disabled = false;
+    }
+});
+
+signupVerifyOtpButton?.addEventListener("click", async () => {
+    if (!otpState.sent) {
+        setOtpStatus("Request an OTP before verifying.", "error");
+        return;
+    }
+    if (!signupOtpCodeInput.value.trim()) {
+        signupOtpCodeInput.focus();
+        setOtpStatus("Enter the 6-digit OTP from your email.", "error");
+        return;
+    }
+
+    signupVerifyOtpButton.disabled = true;
+    setOtpStatus("Verifying OTP...", "neutral");
+
+    try {
+        const data = await postOtp("{% url 'accounts:signup_verify_otp' %}", {
+            otp_code: signupOtpCodeInput.value.trim(),
+        });
+        otpState.signature = currentOtpSignature();
+        otpState.verified = true;
+        signupSubmitButton.disabled = false;
+        setOtpStatus(data.message, "success");
+        window.smartMarkNotify?.(data.message, "success");
+    } catch (error) {
+        otpState.verified = false;
+        signupSubmitButton.disabled = true;
+        setOtpStatus(error.message || "OTP verification failed.", "error");
+        window.smartMarkNotify?.(error.message || "OTP verification failed.", "error");
+    } finally {
+        signupVerifyOtpButton.disabled = false;
+    }
+});
+
+signupForm?.addEventListener("submit", (event) => {
+    syncOtpStateToCurrentFields();
+    if (!otpState.verified) {
+        event.preventDefault();
+        setOtpStatus("Verify your OTP before completing registration.", "error");
+        window.smartMarkNotify?.("Verify your OTP before completing registration.", "error");
+    }
+});
+
+if (roleSelect?.value) {
+    setRole(roleSelect.value);
+} else {
+    resetOtpState();
+}
+</script>
+{% endblock %}

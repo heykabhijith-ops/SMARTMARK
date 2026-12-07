@@ -1,0 +1,11 @@
+Django==6.0.3
+numpy==2.4.3
+openpyxl==3.1.5
+opencv-python==4.13.0.92
+pillow==12.1.1
+py-solc-x==2.0.4
+python-dotenv==1.2.2
+qrcode==8.2
+reportlab==4.4.10
+web3==7.14.1
+zxing-cpp==3.0.0
